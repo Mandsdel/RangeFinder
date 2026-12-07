@@ -268,7 +268,7 @@ test("unchanged text does not redraw", function()
     equal(state.textUpdates, 1)
 end)
 
-local function checkView(backdrop)
+local function checkView(backdrop, secretMetrics)
     local metrics = { points = 0, width = 0, height = 0 }
     local text = {}
     function text:SetPoint() end
@@ -287,6 +287,9 @@ local function checkView(backdrop)
     end
     function text:SetText(value) metrics.text = value end
     function text:GetStringWidth()
+        if secretMetrics then
+            return secret
+        end
         local width = 0
         for line in (metrics.text or ""):gmatch("[^\n]+") do
             width = math.max(width, #line * (metrics.fontSize or 0))
@@ -294,6 +297,9 @@ local function checkView(backdrop)
         return width
     end
     function text:GetStringHeight()
+        if secretMetrics then
+            return secret
+        end
         local _, breaks = (metrics.text or ""):gsub("\n", "")
         return (breaks + 1) * (metrics.fontSize or 0)
     end
@@ -334,19 +340,37 @@ local function checkView(backdrop)
     equal(metrics.point[5], 0)
     view:SetFontSize(14)
     view:SetText("1234 yd")
-    equal(metrics.width, 114)
-    equal(metrics.height, 26)
+    if secretMetrics then
+        equal(metrics.width, 128)
+        equal(metrics.height, 26)
+    else
+        equal(metrics.width, 114)
+        equal(metrics.height, 26)
+    end
     view:SetFontSize(32)
-    equal(metrics.width, 240)
-    equal(metrics.height, 44)
+    if secretMetrics then
+        equal(metrics.width, 272)
+        equal(metrics.height, 44)
+    else
+        equal(metrics.width, 240)
+        equal(metrics.height, 44)
+    end
     view:SetText("23 yd\n65%")
-    equal(metrics.width, 176)
-    equal(metrics.height, 76)
+    if secretMetrics then
+        equal(metrics.width, 272)
+        equal(metrics.height, 76)
+    else
+        equal(metrics.width, 176)
+        equal(metrics.height, 76)
+    end
     equal(metrics.points, 1)
 end
 
 test("view resizes without moving its anchor", function() checkView(true) end)
 test("view supports clients without backdrops", function() checkView(false) end)
+test("view uses safe dimensions for secret text metrics", function()
+    checkView(true, true)
+end)
 
 test("API errors remain visible", function()
     local controller, state = setup()

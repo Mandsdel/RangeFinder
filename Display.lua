@@ -30,13 +30,24 @@ function Display.CreateView(createFrame, parent, fontPath, anchorFrame)
     text:SetShadowColor(0, 0, 0, 1)
     text:SetShadowOffset(1, -1)
     local view = { frame = frame }
+    local fontSize = 14
+    local currentText = ""
 
     local function resize()
-        frame:SetSize(math.max(40, text:GetStringWidth() + 16), text:GetStringHeight() + 12)
+        local width = text:GetStringWidth()
+        local height = text:GetStringHeight()
+        if RangeFinder.Range.IsValid(width) and RangeFinder.Range.IsValid(height) then
+            frame:SetSize(math.max(40, width + 16), height + 12)
+            return
+        end
+
+        local _, lineBreaks = currentText:gsub("\n", "")
+        frame:SetSize(math.max(40, fontSize * 8 + 16), fontSize * (lineBreaks + 1) + 12)
     end
 
     function view:SetText(value)
         text:SetText(value)
+        currentText = value
         resize()
     end
 
@@ -44,6 +55,7 @@ function Display.CreateView(createFrame, parent, fontPath, anchorFrame)
         if not text:SetFont(fontPath, size) then
             error("RangeFinder: unable to set display font")
         end
+        fontSize = size
         resize()
     end
 
