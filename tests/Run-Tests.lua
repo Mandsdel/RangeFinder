@@ -312,6 +312,8 @@ local function checkView(backdrop, secretMetrics)
     local frame = {}
     if backdrop then
         function frame:SetBackdrop(value)
+            equal(metrics.width, 40)
+            equal(metrics.height, 26)
             equal(value.edgeFile, "Interface\\Tooltips\\UI-Tooltip-Border")
             equal(value.bgFile, "Interface\\DialogFrame\\UI-DialogBox-Background")
             metrics.textured = true

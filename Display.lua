@@ -8,6 +8,7 @@ function Display.CreateView(createFrame, parent, fontPath, anchorFrame)
     local frame = createFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     frame:SetPoint("BOTTOM", anchorFrame, "TOP", 0, 0)
     frame:EnableMouse(false)
+    frame:SetSize(40, 26)
 
     if frame.SetBackdrop then
         frame:SetBackdrop({
