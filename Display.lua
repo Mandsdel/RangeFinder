@@ -5,24 +5,19 @@ RangeFinder.Display = Display
 
 function Display.CreateView(createFrame, parent, fontPath, anchorFrame)
     assert(anchorFrame, "RangeFinder: TargetFrame is unavailable")
-    local frame = createFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    local frame = createFrame("Frame", nil, parent)
     frame:SetPoint("BOTTOM", anchorFrame, "TOP", 0, 0)
     frame:EnableMouse(false)
     frame:SetSize(40, 26)
 
-    if frame.SetBackdrop then
-        frame:SetBackdrop({
-            bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile = true, tileSize = 16, edgeSize = 12,
-            insets = { left = 3, right = 3, top = 3, bottom = 3 },
-        })
-        frame:SetBackdropBorderColor(0.65, 0.55, 0.35, 1)
-    else
-        local background = frame:CreateTexture(nil, "BACKGROUND")
-        background:SetAllPoints(frame)
-        background:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
-    end
+    local background = frame:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints(frame)
+    background:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
+
+    local border = frame:CreateTexture(nil, "BORDER")
+    border:SetAllPoints(frame)
+    border:SetTexture("Interface\\Tooltips\\UI-Tooltip-Border")
+    border:SetVertexColor(0.65, 0.55, 0.35, 1)
 
     local text = frame:CreateFontString(nil, "OVERLAY")
     text:SetPoint("CENTER", frame, "CENTER")

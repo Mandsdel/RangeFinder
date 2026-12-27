@@ -268,7 +268,7 @@ test("unchanged text does not redraw", function()
     equal(state.textUpdates, 1)
 end)
 
-local function checkView(backdrop, secretMetrics)
+local function checkView(secretMetrics)
     local metrics = { points = 0, width = 0, height = 0 }
     local text = {}
     function text:SetPoint() end
@@ -306,22 +306,16 @@ local function checkView(backdrop, secretMetrics)
     local texture = {}
     function texture:SetAllPoints() end
     function texture:SetTexture(path)
-        equal(path, "Interface\\DialogFrame\\UI-DialogBox-Background")
+        assert(
+            path == "Interface\\DialogFrame\\UI-DialogBox-Background"
+                or path == "Interface\\Tooltips\\UI-Tooltip-Border"
+        )
         metrics.textured = true
     end
-    local frame = {}
-    if backdrop then
-        function frame:SetBackdrop(value)
-            equal(metrics.width, 40)
-            equal(metrics.height, 26)
-            equal(value.edgeFile, "Interface\\Tooltips\\UI-Tooltip-Border")
-            equal(value.bgFile, "Interface\\DialogFrame\\UI-DialogBox-Background")
-            metrics.textured = true
-        end
-        function frame:SetBackdropBorderColor(r, g, b, a)
-            equal(r, 0.65); equal(g, 0.55); equal(b, 0.35); equal(a, 1)
-        end
+    function texture:SetVertexColor(r, g, b, a)
+        equal(r, 0.65); equal(g, 0.55); equal(b, 0.35); equal(a, 1)
     end
+    local frame = {}
     function frame:SetPoint(...)
         metrics.points = metrics.points + 1
         metrics.point = { ... }
@@ -368,10 +362,9 @@ local function checkView(backdrop, secretMetrics)
     equal(metrics.points, 1)
 end
 
-test("view resizes without moving its anchor", function() checkView(true) end)
-test("view supports clients without backdrops", function() checkView(false) end)
+test("view resizes without moving its anchor", function() checkView() end)
 test("view uses safe dimensions for secret text metrics", function()
-    checkView(true, true)
+    checkView(true)
 end)
 
 test("API errors remain visible", function()
